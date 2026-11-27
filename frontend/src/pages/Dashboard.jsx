@@ -1,46 +1,26 @@
 import React from 'react'
-import { BookOpen, Users, BookCheck, Clock } from 'lucide-react'
 
 const Dashboard = () => {
+  const stats = [
+    { title: 'Total Books', value: 250 },
+    { title: 'Available Books', value: 180 },
+    { title: 'Total Members', value: 75 },
+    { title: 'Issued Books', value: 70 }
+  ]
+
   return (
-    <div className="p-6">
+    <div className="page-container">
+      <h1>Library Dashboard</h1>
+      <p>Welcome to Library Management System</p>
 
-      <h1 className="text-3xl font-bold mb-2">
-        Dashboard
-      </h1>
-
-      <p className="text-gray-500 mb-6">
-        Welcome to Library Management System
-      </p>
-
-      <div className="grid grid-cols-4 gap-5">
-
-        <div className="bg-white p-5 rounded-xl shadow">
-          <BookOpen size={30} />
-          <h3 className="mt-3 text-gray-500">Total Books</h3>
-          <h2 className="text-2xl font-bold">1200</h2>
-        </div>
-
-        <div className="bg-white p-5 rounded-xl shadow">
-          <Users size={30} />
-          <h3 className="mt-3 text-gray-500">Total Students</h3>
-          <h2 className="text-2xl font-bold">350</h2>
-        </div>
-
-        <div className="bg-white p-5 rounded-xl shadow">
-          <BookCheck size={30} />
-          <h3 className="mt-3 text-gray-500">Issued Books</h3>
-          <h2 className="text-2xl font-bold">180</h2>
-        </div>
-
-        <div className="bg-white p-5 rounded-xl shadow">
-          <Clock size={30} />
-          <h3 className="mt-3 text-gray-500">Overdue Books</h3>
-          <h2 className="text-2xl font-bold">25</h2>
-        </div>
-
+      <div className="dashboard-cards">
+        {stats.map((item, index) => (
+          <div className="dashboard-card" key={index}>
+            <h3>{item.title}</h3>
+            <h2>{item.value}</h2>
+          </div>
+        ))}
       </div>
-
     </div>
   )
 }
