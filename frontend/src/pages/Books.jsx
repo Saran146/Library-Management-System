@@ -1,12 +1,16 @@
-import React from 'react'
+
+import React, { useEffect, useState } from 'react'
 
 const Books = () => {
-  const books = [
-    { id: 'B001', name: 'Java Programming', author: 'James Gosling', category: 'Programming', quantity: 25 },
-    { id: 'B002', name: 'Python Basics', author: 'Guido van Rossum', category: 'Programming', quantity: 15 },
-    { id: 'B003', name: 'Web Development', author: 'Jon Duckett', category: 'Web Design', quantity: 10 },
-    { id: 'B004', name: 'Database Systems', author: 'Thomas Connolly', category: 'Database', quantity: 5 }
-  ]
+  const [books, setBooks] = useState([])
+
+  useEffect(() => {
+    const savedBooks = JSON.parse(
+      localStorage.getItem('books') || '[]'
+    )
+
+    setBooks(savedBooks)
+  }, [])
 
   return (
     <div className="page-container">
@@ -22,19 +26,27 @@ const Books = () => {
               <th>Author</th>
               <th>Category</th>
               <th>Quantity</th>
+              <th>Price</th>
             </tr>
           </thead>
 
           <tbody>
-            {books.map((book) => (
-              <tr key={book.id}>
-                <td>{book.id}</td>
-                <td>{book.name}</td>
-                <td>{book.author}</td>
-                <td>{book.category}</td>
-                <td>{book.quantity}</td>
+            {books.length > 0 ? (
+              books.map((book) => (
+                <tr key={book.bookId}>
+                  <td>{book.bookId}</td>
+                  <td>{book.bookName}</td>
+                  <td>{book.author}</td>
+                  <td>{book.category}</td>
+                  <td>{book.quantity}</td>
+                  <td>₹{book.price}</td>
+                </tr>
+              ))
+            ) : (
+              <tr>
+                <td colSpan="6">No books available. Please add a book.</td>
               </tr>
-            ))}
+            )}
           </tbody>
         </table>
       </div>

@@ -1,3 +1,4 @@
+
 import React, { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { z } from 'zod'
@@ -25,7 +26,23 @@ const AddBook = () => {
   })
 
   const onSubmit = (data) => {
-    console.log(data)
+    const existingBooks = JSON.parse(
+      localStorage.getItem('books') || '[]'
+    )
+
+    const duplicate = existingBooks.some(
+      (book) => book.bookId === data.bookId
+    )
+
+    if (duplicate) {
+      setSuccess('Book ID already exists!')
+      return
+    }
+
+    const updatedBooks = [...existingBooks, data]
+
+    localStorage.setItem('books', JSON.stringify(updatedBooks))
+
     setSuccess('Book added successfully!')
     reset()
   }
