@@ -1,15 +1,18 @@
 
 import React, { useEffect, useState } from 'react'
+import axios from 'axios'
 
 const Books = () => {
   const [books, setBooks] = useState([])
 
   useEffect(() => {
-    const savedBooks = JSON.parse(
-      localStorage.getItem('books') || '[]'
-    )
-
-    setBooks(savedBooks)
+    axios.get('http://localhost:5000/api/books')
+      .then((response) => {
+        setBooks(response.data)
+      })
+      .catch((error) => {
+        console.error('Error fetching books:', error)
+      })
   }, [])
 
   return (
@@ -26,25 +29,23 @@ const Books = () => {
               <th>Author</th>
               <th>Category</th>
               <th>Quantity</th>
-              <th>Price</th>
             </tr>
           </thead>
 
           <tbody>
             {books.length > 0 ? (
               books.map((book) => (
-                <tr key={book.bookId}>
-                  <td>{book.bookId}</td>
+                <tr key={book._id}>
+                  <td>{book._id}</td>
                   <td>{book.bookName}</td>
                   <td>{book.author}</td>
                   <td>{book.category}</td>
                   <td>{book.quantity}</td>
-                  <td>₹{book.price}</td>
                 </tr>
               ))
             ) : (
               <tr>
-                <td colSpan="6">No books available. Please add a book.</td>
+                <td colSpan="5">No books available. Please add a book.</td>
               </tr>
             )}
           </tbody>

@@ -1,13 +1,14 @@
 
 import React, { useState } from 'react'
+import axios from 'axios'
 import { useForm } from 'react-hook-form'
 import { z } from 'zod'
 import { zodResolver } from '@hookform/resolvers/zod'
 
 const bookSchema = z.object({
-  bookName: z.string().min(1, 'Book name is required'),
-  author: z.string().min(1, 'Author name is required'),
-  bookId: z.string().min(1, 'Book ID is required'),
+  bookName: z.string().trim().min(1, 'Book name is required'),
+  author: z.string().trim().min(1, 'Author name is required'),
+  bookId: z.string().trim().min(1, 'Book ID is required'),
   category: z.string().min(1, 'Please select a category'),
   quantity: z.coerce.number().min(1, 'Quantity must be at least 1'),
   price: z.coerce.number().min(1, 'Price must be greater than 0')
@@ -25,26 +26,15 @@ const AddBook = () => {
     resolver: zodResolver(bookSchema)
   })
 
-  const onSubmit = (data) => {
-    const existingBooks = JSON.parse(
-      localStorage.getItem('books') || '[]'
-    )
+  const onSubmit = async (data) => {
+    try {
+      await axios.post('http://localhost:5000/api/books', data)
 
-    const duplicate = existingBooks.some(
-      (book) => book.bookId === data.bookId
-    )
-
-    if (duplicate) {
-      setSuccess('Book ID already exists!')
-      return
+      setSuccess('Book added successfully!')
+      reset()
+    } catch (error) {
+      setSuccess(error.response?.data?.message || 'Failed to add book!')
     }
-
-    const updatedBooks = [...existingBooks, data]
-
-    localStorage.setItem('books', JSON.stringify(updatedBooks))
-
-    setSuccess('Book added successfully!')
-    reset()
   }
 
   return (
