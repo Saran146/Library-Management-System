@@ -1,7 +1,6 @@
 
 const Book = require('../models/Book');
 const cloudinary = require('../config/cloudinary');
-const { Readable } = require('stream');
 
 // Allow only valid book fields
 const sanitizeBook = (data) => ({
@@ -95,7 +94,10 @@ const uploadBookCover = async (req, res, next) => {
         }
 
         if (!req.file) {
-            return res.status(400).json({ message: 'Please select an image' });
+            return res.status(400).json({
+                success: false,
+                message: 'Please select an image'
+            });
         }
 
         const uploadStream = cloudinary.uploader.upload_stream(
@@ -104,13 +106,17 @@ const uploadBookCover = async (req, res, next) => {
                 resource_type: 'image'
             },
             async (error, result) => {
-                if (error) return next(error);
+                if (error) {
+                    console.error('Cloudinary Upload Error:', error);
+                    return next(error);
+                }
 
                 try {
                     book.coverImageUrl = result.secure_url;
                     await book.save();
 
-                    res.status(200).json({
+                    return res.status(200).json({
+                        success: true,
                         message: 'Book cover uploaded successfully',
                         coverImageUrl: result.secure_url,
                         book
@@ -121,7 +127,7 @@ const uploadBookCover = async (req, res, next) => {
             }
         );
 
-        Readable.from(req.file.buffer).pipe(uploadStream);
+        uploadStream.end(req.file.buffer);
 
     } catch (error) {
         next(error);

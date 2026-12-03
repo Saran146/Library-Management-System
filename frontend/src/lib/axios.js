@@ -1,3 +1,4 @@
+
 import axios from 'axios'
 
 const allowedDomains = [
@@ -6,6 +7,7 @@ const allowedDomains = [
 
 const api = axios.create({
   baseURL: 'http://localhost:5000',
+  withCredentials: true,
   headers: {
     'Content-Type': 'application/json'
   }

@@ -1,3 +1,4 @@
+
 import React from 'react'
 import { NavLink } from 'react-router-dom'
 import {
@@ -11,7 +12,7 @@ import {
 const Sidebar = ({ isOpen, closeSidebar }) => {
 
   const menuItems = [
-    { name: 'Dashboard', path: '/', icon: LayoutDashboard },
+    { name: 'Dashboard', path: '/dashboard', icon: LayoutDashboard },
     { name: 'Books', path: '/books', icon: BookOpen },
     { name: 'Add Book', path: '/add-book', icon: PlusCircle },
     { name: 'Members', path: '/members', icon: Users },
@@ -30,7 +31,6 @@ const Sidebar = ({ isOpen, closeSidebar }) => {
             <li key={item.path}>
               <NavLink
                 to={item.path}
-                end={item.path === '/'}
                 onClick={closeSidebar}
                 className={({ isActive }) =>
                   isActive ? 'active-menu' : ''
