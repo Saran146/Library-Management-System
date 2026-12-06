@@ -11,24 +11,33 @@ const {
     uploadBookCover
 } = require('../controllers/bookController');
 
+const protect = require('../middleware/authMiddleware');
+const authorizeRoles = require('../middleware/roleMiddleware');
+
 const upload = require('../middleware/uploadMiddleware');
 
-// Create Book
-router.post('/', createBook);
+// View All Books - Admin and Member
+router.get('/', protect, getBooks);
 
-// Get All Books
-router.get('/', getBooks);
+// View Single Book - Admin and Member
+router.get('/:id', protect, getBookById);
 
-// Upload Book Cover Image
-router.post('/:id/cover', upload.single('coverImage'), uploadBookCover);
+// Create Book - Admin only
+router.post('/', protect, authorizeRoles('admin'), createBook);
 
-// Get Single Book
-router.get('/:id', getBookById);
+// Upload Book Cover - Admin only
+router.post(
+    '/:id/cover',
+    protect,
+    authorizeRoles('admin'),
+    upload.single('coverImage'),
+    uploadBookCover
+);
 
-// Update Book
-router.put('/:id', updateBook);
+// Update Book - Admin only
+router.put('/:id', protect, authorizeRoles('admin'), updateBook);
 
-// Delete Book
-router.delete('/:id', deleteBook);
+// Delete Book - Admin only
+router.delete('/:id', protect, authorizeRoles('admin'), deleteBook);
 
 module.exports = router;

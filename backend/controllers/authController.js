@@ -45,10 +45,12 @@ exports.register = async (req, res, next) => {
             });
         }
 
+        // Public registration always creates a member
         const user = await User.create({
             name,
             email,
-            password
+            password,
+            role: 'member'
         });
 
         generateToken(user._id, res);
@@ -58,7 +60,8 @@ exports.register = async (req, res, next) => {
             user: {
                 id: user._id,
                 name: user.name,
-                email: user.email
+                email: user.email,
+                role: user.role
             }
         });
 
@@ -95,7 +98,8 @@ exports.login = async (req, res, next) => {
             user: {
                 id: user._id,
                 name: user.name,
-                email: user.email
+                email: user.email,
+                role: user.role
             }
         });
 

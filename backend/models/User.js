@@ -22,6 +22,12 @@ const userSchema = new mongoose.Schema(
             type: String,
             required: true,
             minlength: 6
+        },
+
+        role: {
+            type: String,
+            enum: ['admin', 'member'],
+            default: 'member'
         }
     },
     {
@@ -36,7 +42,7 @@ userSchema.pre('save', async function () {
     this.password = await bcrypt.hash(this.password, 10);
 });
 
-// Compare entered password with hashed password
+// Compare entered password
 userSchema.methods.comparePassword = async function (enteredPassword) {
     return await bcrypt.compare(enteredPassword, this.password);
 };

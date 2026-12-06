@@ -10,19 +10,22 @@ const {
     deleteStudent
 } = require('../controllers/studentController');
 
-// Create Student
-router.post('/', createStudent);
+const protect = require('../middleware/authMiddleware');
+const authorizeRoles = require('../middleware/roleMiddleware');
 
-// Get All Students
-router.get('/', getStudents);
+// View all students - Admin and Member
+router.get('/', protect, getStudents);
 
-// Get Single Student
-router.get('/:id', getStudentById);
+// View single student - Admin and Member
+router.get('/:id', protect, getStudentById);
 
-// Update Student
-router.put('/:id', updateStudent);
+// Create student - Admin only
+router.post('/', protect, authorizeRoles('admin'), createStudent);
 
-// Delete Student
-router.delete('/:id', deleteStudent);
+// Update student - Admin only
+router.put('/:id', protect, authorizeRoles('admin'), updateStudent);
+
+// Delete student - Admin only
+router.delete('/:id', protect, authorizeRoles('admin'), deleteStudent);
 
 module.exports = router;
