@@ -8,6 +8,8 @@ import Books from './pages/Books'
 import AddBook from './pages/AddBook'
 import Members from './pages/Members'
 import Reports from './pages/Reports'
+import AIChatbot from './pages/AIChatbot'
+import Workspace from './pages/Workspace'
 import Login from './pages/Login'
 import Register from './pages/Register'
 
@@ -26,6 +28,8 @@ function MainLayout() {
           <Route path="/books" element={<Books />} />
           <Route path="/add-book" element={<AddBook />} />
           <Route path="/members" element={<Members />} />
+          <Route path="/ai-chatbot" element={<AIChatbot />} />
+          <Route path="/workspace" element={<Workspace />} />
           <Route path="/reports" element={<Reports />} />
         </Routes>
       </main>

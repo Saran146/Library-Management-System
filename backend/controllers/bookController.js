@@ -1,6 +1,26 @@
 
 const Book = require('../models/Book');
 const cloudinary = require('../config/cloudinary');
+const logger = require('../config/logger');
+
+// Send activity to connected workspace users
+const sendActivity = (req, action, description) => {
+    const activity = {
+        action,
+        description,
+        userName: req.user?.name || 'Unknown User',
+        userId: req.user?._id?.toString() || null,
+        createdAt: new Date()
+    };
+
+    req.app.get('io')?.to('workspace').emit('activity:new', activity);
+
+    logger.info(description, {
+        action,
+        userId: activity.userId,
+        userName: activity.userName
+    });
+};
 
 // Allow only valid book fields
 const sanitizeBook = (data) => ({
@@ -17,6 +37,13 @@ const createBook = async (req, res, next) => {
     try {
         const cleanData = sanitizeBook(req.body);
         const book = await Book.create(cleanData);
+
+        sendActivity(
+            req,
+            'BOOK_CREATED',
+            `${req.user?.name || 'User'} added a new book: ${book.bookName}`
+        );
+
         res.status(201).json(book);
     } catch (error) {
         next(error);
@@ -63,6 +90,12 @@ const updateBook = async (req, res, next) => {
             return res.status(404).json({ message: 'Book not found' });
         }
 
+        sendActivity(
+            req,
+            'BOOK_UPDATED',
+            `${req.user?.name || 'User'} updated book: ${book.bookName}`
+        );
+
         res.status(200).json(book);
     } catch (error) {
         next(error);
@@ -78,6 +111,12 @@ const deleteBook = async (req, res, next) => {
             return res.status(404).json({ message: 'Book not found' });
         }
 
+        sendActivity(
+            req,
+            'BOOK_DELETED',
+            `${req.user?.name || 'User'} deleted book: ${book.bookName}`
+        );
+
         res.status(200).json({ message: 'Book deleted successfully' });
     } catch (error) {
         next(error);
@@ -90,7 +129,9 @@ const uploadBookCover = async (req, res, next) => {
         const book = await Book.findById(req.params.id);
 
         if (!book) {
-            return res.status(404).json({ message: 'Book not found' });
+            return res.status(404).json({
+                message: 'Book not found'
+            });
         }
 
         if (!req.file) {
@@ -107,13 +148,21 @@ const uploadBookCover = async (req, res, next) => {
             },
             async (error, result) => {
                 if (error) {
-                    console.error('Cloudinary Upload Error:', error);
+                    logger.error('Cloudinary upload failed', {
+                        error: error.message
+                    });
                     return next(error);
                 }
 
                 try {
                     book.coverImageUrl = result.secure_url;
                     await book.save();
+
+                    sendActivity(
+                        req,
+                        'BOOK_COVER_UPLOADED',
+                        `${req.user?.name || 'User'} uploaded a cover for: ${book.bookName}`
+                    );
 
                     return res.status(200).json({
                         success: true,

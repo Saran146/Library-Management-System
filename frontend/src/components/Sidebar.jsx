@@ -6,7 +6,9 @@ import {
   BookOpen,
   PlusCircle,
   Users,
-  BarChart3
+  BarChart3,
+  Bot,
+  Activity
 } from 'lucide-react'
 
 const Sidebar = ({ isOpen, closeSidebar }) => {
@@ -16,6 +18,8 @@ const Sidebar = ({ isOpen, closeSidebar }) => {
     { name: 'Books', path: '/books', icon: BookOpen },
     { name: 'Add Book', path: '/add-book', icon: PlusCircle },
     { name: 'Members', path: '/members', icon: Users },
+    { name: 'AI Chatbot', path: '/ai-chatbot', icon: Bot },
+    { name: 'Workspace', path: '/workspace', icon: Activity },
     { name: 'Reports', path: '/reports', icon: BarChart3 }
   ]
 
