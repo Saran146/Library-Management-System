@@ -19,6 +19,7 @@ const bookRoutes = require('./routes/bookRoutes');
 const studentRoutes = require('./routes/studentRoutes');
 const authRoutes = require('./routes/authRoutes');
 const aiRoutes = require('./routes/aiRoutes');
+const issueRoutes = require('./routes/issueRoutes');
 
 const app = express();
 const server = http.createServer(app);
@@ -42,10 +43,9 @@ const io = new Server(server, {
     }
 });
 
-// Make Socket.io available to controllers
 app.set('io', io);
 
-// JWT authentication for Socket.io
+// Socket authentication
 io.use((socket, next) => {
     cookieParser()(socket.request, {}, async (error) => {
         try {
@@ -72,7 +72,6 @@ io.use((socket, next) => {
             }
 
             socket.data.user = user;
-
             next();
 
         } catch (error) {
@@ -94,14 +93,17 @@ io.on('connection', (socket) => {
 
     console.log(`${user.name} connected to workspace`);
 
-    // Notification chat
     socket.on('chat:send', (data) => {
         try {
-            const message = String(data?.message || '').trim();
+            const rawMessage = typeof data === 'string'
+                ? data
+                : data?.message;
 
-            if (!message || message.length > 1000) {
+            const message = String(rawMessage ?? '').trim();
+
+            if (!message) {
                 return socket.emit('chat:error', {
-                    message: 'Message must contain 1 to 1000 characters'
+                    message: 'Message cannot be empty'
                 });
             }
 
@@ -149,23 +151,29 @@ app.use('/api/books', bookRoutes);
 app.use('/api/students', studentRoutes);
 app.use('/api/auth', authRoutes);
 app.use('/api/ai', aiRoutes);
+app.use('/api/issues', issueRoutes);
 
 app.use(errorMiddleware);
 
 const PORT = process.env.PORT || 5000;
 
-// Start server
-connectDB()
-    .then(() => {
-        server.listen(PORT, () => {
-            logger.info(`Server running on port ${PORT}`);
-            console.log(`Server running on port ${PORT}`);
-        });
-    })
-    .catch((error) => {
-        logger.error('Server startup failed', {
-            error: error.message
-        });
+// Start server only when running this file directly
+if (require.main === module) {
+    connectDB()
+        .then(() => {
+            server.listen(PORT, () => {
+                logger.info(`Server running on port ${PORT}`);
+                console.log(`Server running on port ${PORT}`);
+            });
+        })
+        .catch((error) => {
+            logger.error('Server startup failed', {
+                error: error.message
+            });
 
-        console.error('Server startup failed:', error);
-    });
+            console.error('Server startup failed:', error);
+        });
+}
+
+// Export for Jest and Supertest
+module.exports = { app, server, io };
