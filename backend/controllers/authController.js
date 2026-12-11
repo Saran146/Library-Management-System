@@ -2,7 +2,7 @@
 const User = require('../models/User');
 const jwt = require('jsonwebtoken');
 
-// Generate JWT token and store in HttpOnly cookie
+// Generate JWT Token
 const generateToken = (userId, res) => {
     const token = jwt.sign(
         { id: userId },
@@ -45,12 +45,14 @@ exports.register = async (req, res, next) => {
             });
         }
 
-        // Public registration always creates a member
+        const userCount = await User.countDocuments();
+        const assignedRole = userCount === 0 ? 'admin' : 'member';
+
         const user = await User.create({
             name,
             email,
             password,
-            role: 'member'
+            role: assignedRole
         });
 
         generateToken(user._id, res);
@@ -64,7 +66,6 @@ exports.register = async (req, res, next) => {
                 role: user.role
             }
         });
-
     } catch (error) {
         next(error);
     }
@@ -102,7 +103,19 @@ exports.login = async (req, res, next) => {
                 role: user.role
             }
         });
+    } catch (error) {
+        next(error);
+    }
+};
 
+// GET ALL MEMBERS (EXCLUDE ADMIN)
+exports.getMembers = async (req, res, next) => {
+    try {
+        const members = await User.find({ role: 'member' })
+            .select('-password')
+            .sort({ createdAt: -1 });
+
+        res.status(200).json(members);
     } catch (error) {
         next(error);
     }

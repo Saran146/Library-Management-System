@@ -5,21 +5,18 @@ const router = express.Router();
 const {
     register,
     login,
-    logout
+    logout,
+    getMembers
 } = require('../controllers/authController');
 
 const protect = require('../middleware/authMiddleware');
 
-// Register
 router.post('/register', register);
-
-// Login
 router.post('/login', login);
-
-// Logout
 router.post('/logout', logout);
 
-// Get logged-in user
+router.get('/members', protect, getMembers);
+
 router.get('/me', protect, (req, res) => {
     res.status(200).json({
         message: 'Authenticated user',

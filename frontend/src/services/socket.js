@@ -1,8 +1,10 @@
+
 import { io } from 'socket.io-client';
 
 const socket = io('http://localhost:5000', {
     withCredentials: true,
-    autoConnect: false
+    autoConnect: false,
+    transports: ['websocket', 'polling']
 });
 
 socket.on('connect', () => {
@@ -14,7 +16,7 @@ socket.on('disconnect', (reason) => {
 });
 
 socket.on('connect_error', (error) => {
-    console.log('Socket Error:', error.message);
+    console.error('Socket Connection Error:', error.message);
 });
 
 socket.on('activity:new', (activity) => {
